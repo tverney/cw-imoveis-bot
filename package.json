@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
+  "scripts": { "eval": "eve eval" },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "5.0.123",
     "@aws-sdk/client-ssm": "3.1156.0",

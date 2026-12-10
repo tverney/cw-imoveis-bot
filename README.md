@@ -9,6 +9,8 @@ An eve agent scaffolded by Agentify, deployed to Amazon Bedrock AgentCore.
   `agentify.yaml` at the start of each session.
 - `agent/agent.ts` — the model: the Bedrock model your Model_Binding names.
 - `agent/channels/agentcore.ts` — AgentCore's `/invocations` and `/ping`.
+- `agent/channels/eve.ts` — eve's session API (`/eve/v1/*`), used by evals. It
+  accepts only a local `eve dev` server and answers 401 in production.
 - `agent/sandbox.ts` — the just-bash sandbox.
 - `agent/tools/` — add tools here; each file is one tool. eve's default tools
   (bash, files, web fetch) are off, so these are the only ones the model has:
@@ -18,6 +20,9 @@ An eve agent scaffolded by Agentify, deployed to Amazon Bedrock AgentCore.
   - `register_lead` — posts the customer's contact to the site's Netlify forms
     (`marque-visita` or `contato`), so leads land where the site's own do.
 - `agent/instructions/agency.md` — the agency's facts and the bot's rules.
+- `agent/instructions/now.ts` — adds the date, time and opening status
+  (Brasília time, `agent/lib/clock.ts`) as a user message at each turn, so the
+  cached system prompt stays unchanged.
 - `agent/lib/site.ts` — inventory fetch, 10-minute cache and normalization.
   `CW_SITE_URL` points it at another origin for testing.
 
@@ -40,8 +45,17 @@ network isolation. There is no python, git, or npm inside it.
 ## Running locally
 
     docker build -t cw-bot .
-    docker run --rm -p 8080:8080 -e AWS_REGION=us-east-2 cw-bot
+    docker run --rm -p 127.0.0.1:8080:8080 -e AWS_REGION=us-east-2 cw-bot
     curl -s localhost:8080/invocations -d '{"prompt":"Hello"}'
+
+## Evals
+
+    npm run eval              # every eval, against a local eve dev server
+    npm run eval -- leads     # only evals/leads/
+
+Needs Node 24 and AWS credentials that can call the bound Bedrock model. The
+evals stub every tool with `evals/fixtures.ts`, and point `CW_SITE_URL` at a
+dead origin, so a run never reads the live site or sends a lead.
 
 Deployments go through Agentify, which builds the image and deploys it into
 your AWS account.
