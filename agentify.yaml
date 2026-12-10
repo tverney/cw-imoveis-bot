@@ -1,0 +1,11 @@
+version: "1"
+name: CW Bot
+framework: eve
+config:
+  agentSlug: cw-bot
+model:
+  provider: 01M9GG7E7BYG03D5XEMPER5RBN
+  modelId: us.anthropic.claude-haiku-4-5-20251001-v1:0
+prompts:
+  system:
+    setVersion: 2
