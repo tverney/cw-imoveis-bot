@@ -10,7 +10,16 @@ An eve agent scaffolded by Agentify, deployed to Amazon Bedrock AgentCore.
 - `agent/agent.ts` — the model: the Bedrock model your Model_Binding names.
 - `agent/channels/agentcore.ts` — AgentCore's `/invocations` and `/ping`.
 - `agent/sandbox.ts` — the just-bash sandbox.
-- `agent/tools/` — add tools here; each file is one tool.
+- `agent/tools/` — add tools here; each file is one tool. eve's default tools
+  (bash, files, web fetch) are off, so these are the only ones the model has:
+  - `search_properties` — filters the live inventory from `cwimob.com.br/index.json`.
+  - `get_property` — one property with its description, from `index.json` when it
+    carries `descricao`/`mobilia`, otherwise from the property page.
+  - `register_lead` — posts the customer's contact to the site's Netlify forms
+    (`marque-visita` or `contato`), so leads land where the site's own do.
+- `agent/instructions/agency.md` — the agency's facts and the bot's rules.
+- `agent/lib/site.ts` — inventory fetch, 10-minute cache and normalization.
+  `CW_SITE_URL` points it at another origin for testing.
 
 ## Models
 

@@ -23,6 +23,8 @@ const bedrock = createAmazonBedrock({
 });
 
 export default defineAgent({
+  // Customer-facing: only the authored tools in agent/tools/, no bash, files or web fetch.
+  defaultTools: false,
   model: defineDynamic({
     events: {
       "step.started": async () => {
