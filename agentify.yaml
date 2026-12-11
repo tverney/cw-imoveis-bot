@@ -1,6 +1,8 @@
 version: "1"
 name: CW Bot
 framework: eve
+deployment:
+  tracing: true
 config:
   agentSlug: cw-bot
 model:
