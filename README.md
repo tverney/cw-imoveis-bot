@@ -37,6 +37,16 @@ One AgentCore runtime session is one eve session. eve keeps session state on
 the container's disk, so a conversation lasts as long as AgentCore keeps the
 session on this container. Nothing persists across containers.
 
+A session stops once its uncached input tokens reach `SESSION_INPUT_TOKEN_LIMIT`
+(default 300000, about US$0.30 on Claude Haiku 4.5). The bot is public and
+nobody can approve more, so the turn fails instead of pausing. To change the
+cap, set it under `environment:` in `agentify.yaml`:
+
+    environment:
+      SESSION_INPUT_TOKEN_LIMIT: "500000"
+
+A value that is not a positive whole number falls back to the default.
+
 ## Sandbox
 
 just-bash: a shell over a virtual filesystem, with no native processes and no

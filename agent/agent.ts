@@ -22,9 +22,25 @@ const bedrock = createAmazonBedrock({
   credentialProvider: fromNodeProviderChain(),
 });
 
+/** New input tokens one session may spend when SESSION_INPUT_TOKEN_LIMIT is unset or invalid. */
+const DEFAULT_SESSION_INPUT_TOKEN_LIMIT = 300_000;
+
+/** The per-session cap: SESSION_INPUT_TOKEN_LIMIT when it is a positive integer, otherwise the default. */
+function sessionInputTokenLimit(): number {
+  const raw = (process.env.SESSION_INPUT_TOKEN_LIMIT ?? "").trim();
+  const value = Number(raw);
+  return /^\d+$/.test(raw) && Number.isSafeInteger(value) && value > 0 ? value : DEFAULT_SESSION_INPUT_TOKEN_LIMIT;
+}
+
+const SESSION_INPUT_TOKEN_LIMIT = sessionInputTokenLimit();
+
 export default defineAgent({
   // Customer-facing: only the authored tools in agent/tools/, no bash, files or web fetch.
   defaultTools: false,
+  // Public bot: a session stops once its uncached input reaches the cap, since nobody can approve more.
+  limits: {
+    sessionUsage: ({ total }) => total.inputTokens - total.cacheReadTokens >= SESSION_INPUT_TOKEN_LIMIT,
+  },
   model: defineDynamic({
     events: {
       "step.started": async () => {
